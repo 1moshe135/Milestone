@@ -523,16 +523,28 @@ textarea { resize: vertical; min-height: 90px; }
 
   .gate { min-height: 100dvh; }
 
-  .table-wrap { padding: 12px 12px 60px; }
-  .page-title { font-size: 20px; margin-top: 6px; }
-  .table-controls { flex-wrap: wrap; gap: 8px 14px; }
+  .table-wrap { padding: 10px 10px 56px; }
+  .page-title { font-size: 19px; margin: 8px 0 2px; }
+  .table-controls { flex-wrap: wrap; gap: 8px 14px; font-size: 12px; margin-bottom: 8px; }
+
+  /* No visible scrollbars on phones — content still scrolls. */
+  html, body, .table-scroll, .board, .drawer-body, .tag-mgr-list, .popmenu {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar,
+  .table-scroll::-webkit-scrollbar, .board::-webkit-scrollbar,
+  .drawer-body::-webkit-scrollbar, .tag-mgr-list::-webkit-scrollbar,
+  .popmenu::-webkit-scrollbar { display: none; }
 
   /* Column defaults on phones (no Description/money until chosen in the
      menu's column picker) are applied by JS, not fixed here. */
   .ntable { min-width: 0; }
-  .ntable th, .ntable td { padding: 7px 6px; }
-  .td-name { min-width: 120px; }
-  .pill { max-width: 110px; font-size: 12px; }
+  .ntable th { padding: 6px 5px; font-size: 11px; }
+  .ntable td { padding: 10px 5px; }
+  .td-name { min-width: 110px; font-size: 13px; }
+  .row-handle { width: 18px; font-size: 10px; }
+  .td-check { width: 28px; }
+  .pill { max-width: 104px; font-size: 12px; padding: 2px 9px 2px 7px; gap: 5px; }
 
   .board { padding: 12px; }
 
