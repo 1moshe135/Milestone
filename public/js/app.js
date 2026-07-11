@@ -112,6 +112,21 @@ async function api(method, path, body) {
   return data;
 }
 
+// Opening a project: single click on desktop, double-tap on touch devices
+// (a single tap while scrolling or exploring shouldn't launch the editor).
+const touchDevice = matchMedia('(hover: none)').matches;
+function openOnTap(node, fn) {
+  if (!touchDevice) {
+    node.addEventListener('click', fn);
+    return;
+  }
+  let lastTap = 0;
+  node.addEventListener('click', (e) => {
+    const now = Date.now();
+    if (now - lastTap < 350) { lastTap = 0; fn(e); } else { lastTap = now; }
+  });
+}
+
 async function patchProject(id, patch) {
   const { project } = await api('PATCH', `/projects/${id}`, patch);
   replaceProject(project);
@@ -578,7 +593,7 @@ function renderTableRow(p, pastRow) {
   const doneTasks = p.tasks.filter((t) => t.done).length;
   const suffix = p.tasks.length ? `  ✓${doneTasks}/${p.tasks.length}` : '';
   const name = el('td', 'td-name', p.title + suffix);
-  name.addEventListener('click', () => openDrawer(p.id));
+  openOnTap(name, () => openDrawer(p.id));
   tr.append(name);
 
   const type = document.createElement('td');
@@ -719,7 +734,7 @@ function renderCard(p) {
     card.append(progress);
   }
 
-  card.addEventListener('click', () => openDrawer(p.id));
+  openOnTap(card, () => openDrawer(p.id));
   card.addEventListener('dragstart', (e) => {
     e.dataTransfer.setData('text/plain', String(p.id));
     e.dataTransfer.effectAllowed = 'move';
@@ -783,7 +798,9 @@ function openDrawer(id) {
   renderTasks(p);
   $('#drawer').classList.remove('hidden');
   $('#drawer-backdrop').classList.remove('hidden');
-  $('#d-title').focus();
+  // Focus the title only when creating on a desktop — on touch devices an
+  // auto-focused input pops the keyboard over the freshly opened editor.
+  if (isNew && matchMedia('(hover: hover)').matches) $('#d-title').focus();
 }
 
 function closeDrawer() {
