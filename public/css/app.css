@@ -26,6 +26,7 @@
 body {
   margin: 0;
   touch-action: manipulation; /* no double-tap zoom: double-tap creates a project */
+  -webkit-tap-highlight-color: transparent;
   font: 13.5px/1.5 "SF Mono", SFMono-Regular, ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   background: var(--bg);
   color: var(--text);
@@ -263,7 +264,11 @@ textarea { resize: vertical; min-height: 90px; }
   border-bottom: 1px solid var(--border); white-space: nowrap;
 }
 .ntable td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-.ntable tbody tr:hover td { background: var(--bg-hover); }
+/* Hover-capable devices only — on touch, emulated hover sticks to the last
+   tapped row and reads as a selection. */
+@media (hover: hover) {
+  .ntable tbody tr:hover td { background: var(--bg-hover); }
+}
 .ntable tr.archived { opacity: .5; }
 
 .td-name { font-weight: 600; cursor: pointer; min-width: 220px; unicode-bidi: plaintext; }
