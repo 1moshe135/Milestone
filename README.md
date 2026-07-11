@@ -36,7 +36,7 @@ The repo deploys directly as a Portainer stack: **Stacks → Add stack → Repos
 MILESTONE_PASSWORD='choose-a-long-one' docker compose up -d --build
 ```
 
-Then open `http://<server>:3000`. The password is set on the **first** boot only — restarts and redeploys never reset it or log out sessions. Change it later with `docker exec -it milestone npm run set-password`. The SQLite database lives in the `milestone-data` named volume.
+Then open `http://<server>:3000`. If host port 3000 is already taken, add a `MILESTONE_PORT` stack variable (e.g. `3210`) to publish on a different one. The password is set on the **first** boot only — restarts and redeploys never reset it or log out sessions. Change it later with `docker exec -it milestone npm run set-password`. The SQLite database lives in the `milestone-data` named volume.
 
 By default the stack sets `COOKIE_SECURE=false` so login works over plain http. Once you put an HTTPS reverse proxy in front (Caddy/nginx/Traefik — see [`deploy/`](deploy/)), set `COOKIE_SECURE=true` and stop publishing the port beyond the proxy.
 
