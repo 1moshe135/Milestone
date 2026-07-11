@@ -923,6 +923,22 @@ $('#search').addEventListener('input', (e) => {
   render();
 });
 
+// The logo is a home button: back to the table view with all filtering
+// (search, type chip, expanded Past section) reset. Persisted preferences
+// (sort, columns) are left alone.
+$('.topbar .logo').addEventListener('click', () => {
+  state.view = 'table';
+  state.category = '';
+  state.search = '';
+  state.showPast = false;
+  $('#search').value = '';
+  document.querySelector('.topbar').classList.remove('search-open');
+  document.querySelectorAll('#view-tabs .tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.view === 'table');
+  });
+  render();
+});
+
 // Mobile: the Table/Board slider collapses into one toggle icon by the logo.
 $('#btn-view').addEventListener('click', () => {
   state.view = state.view === 'table' ? 'board' : 'table';

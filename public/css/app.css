@@ -114,7 +114,7 @@ textarea { resize: vertical; min-height: 90px; }
   -webkit-backdrop-filter: blur(14px);
   position: sticky; top: 0; z-index: 20;
 }
-.topbar .logo { font-size: 15px; gap: 7px; }
+.topbar .logo { font-size: 15px; gap: 7px; cursor: pointer; }
 .topbar .logo-mark { width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
 .topbar #search {
   flex: 0 1 210px; min-width: 90px;
@@ -513,10 +513,16 @@ textarea { resize: vertical; min-height: 90px; }
   .topbar { row-gap: 8px; padding: 8px 10px; gap: 6px; }
   .topbar .logo { order: 0; font-size: 0; gap: 0; }
   .topbar #btn-view { order: 1; font-size: 16px; line-height: 1; }
+  .topbar .topbar-title {
+    order: 2; font-weight: 700; font-size: 15px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  }
+  .topbar .topbar-title::before { content: "> "; color: var(--logo); }
   .topbar .tabs { display: none; }
-  .topbar #btn-search { order: 2; margin-left: auto; font-size: 17px; line-height: 1; }
-  .topbar .menu-wrap { order: 3; }
-  .topbar #search { display: none; order: 4; flex: 1 1 100%; max-width: none; }
+  .topbar #btn-search { order: 3; margin-left: auto; font-size: 17px; line-height: 1; }
+  .topbar .menu-wrap { order: 4; }
+  .topbar #search { display: none; order: 5; flex: 1 1 100%; max-width: none; }
+  .page-title { display: none; }
   .topbar.search-open #search { display: block; }
   .kind-filter { display: none; }
   .table-controls .sort-wrap { display: none; }
@@ -524,7 +530,6 @@ textarea { resize: vertical; min-height: 90px; }
   .gate { min-height: 100dvh; }
 
   .table-wrap { padding: 10px 10px 56px; }
-  .page-title { font-size: 19px; margin: 8px 0 2px; }
   .table-controls { flex-wrap: wrap; gap: 8px 14px; font-size: 12px; margin-bottom: 8px; }
 
   /* No visible scrollbars on phones — content still scrolls. */
