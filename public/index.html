@@ -38,6 +38,8 @@
     <header class="topbar">
       <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="10.5" cy="19" rx="6.5" ry="1.9" fill="currentColor" opacity=".5"/><path d="M7.5 19.5V4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 4.6 16.8 7.3 7.5 10Z" fill="currentColor"/></svg></span> Milestone</div>
 
+      <button id="btn-view" class="btn btn-ghost mobile-only" aria-label="Switch to board view">▦</button>
+
       <nav class="tabs" id="view-tabs">
         <button class="tab active" data-view="table">Table</button>
         <button class="tab" data-view="board">Board</button>
@@ -48,7 +50,6 @@
       <div class="kind-filter" id="category-filter"></div>
 
       <button id="btn-search" class="btn btn-ghost mobile-only" aria-label="Toggle search">⌕</button>
-      <button id="btn-new" class="btn btn-primary">+ New</button>
 
       <div class="menu-wrap">
         <button id="btn-menu" class="btn btn-ghost" aria-label="Menu">⋯</button>
@@ -57,6 +58,7 @@
           <button id="menu-sort" class="menu-item mobile-only">Sort: Manual</button>
           <button id="menu-sort-then" class="menu-item mobile-only hidden">Then: Manual</button>
           <div class="menu-sep mobile-only"></div>
+          <button id="menu-columns" class="menu-item">Table columns…</button>
           <button id="menu-tags" class="menu-item">Manage labels</button>
           <button id="menu-import" class="menu-item">Import CSV / JSON</button>
           <button id="menu-notion" class="menu-item hidden">Sync to Notion</button>

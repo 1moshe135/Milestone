@@ -25,6 +25,7 @@
 
 body {
   margin: 0;
+  touch-action: manipulation; /* no double-tap zoom: double-tap creates a project */
   font: 13.5px/1.5 "SF Mono", SFMono-Regular, ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   background: var(--bg);
   color: var(--text);
@@ -239,6 +240,14 @@ textarea { resize: vertical; min-height: 90px; }
 
 .table-scroll { overflow-x: auto; }
 .ntable { width: 100%; border-collapse: collapse; min-width: 760px; }
+
+/* Column visibility (menu → Table columns…). Order after the drag handle
+   and Name: 3 type, 4 done, 5 status, 6 description, 7 money. */
+.ntable.hide-type   th:nth-child(3), .ntable.hide-type   td:nth-child(3),
+.ntable.hide-done   th:nth-child(4), .ntable.hide-done   td:nth-child(4),
+.ntable.hide-status th:nth-child(5), .ntable.hide-status td:nth-child(5),
+.ntable.hide-desc   th:nth-child(6), .ntable.hide-desc   td:nth-child(6),
+.ntable.hide-money  th:nth-child(7), .ntable.hide-money  td:nth-child(7) { display: none; }
 .ntable th {
   text-align: left; font-size: 12px; font-weight: 600;
   color: var(--text-faint); padding: 6px 10px;
@@ -390,6 +399,12 @@ textarea { resize: vertical; min-height: 90px; }
 }
 .popmenu button:hover { background: var(--bg-hover); }
 .popmenu .pm-note { color: var(--text-faint); font-size: 12px; padding: 4px 10px; }
+.popmenu .pm-check {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: 4px; font-size: 14px; cursor: pointer;
+}
+.popmenu .pm-check:hover { background: var(--bg-hover); }
+.popmenu .pm-check input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
 .popmenu button.swatch { background: var(--tagc); padding: 0; width: 22px; height: 22px; }
 
 /* ---------- drawer ---------- */
@@ -497,11 +512,11 @@ textarea { resize: vertical; min-height: 90px; }
      filter and sorting move into the ⋯ menu. */
   .topbar { row-gap: 8px; padding: 8px 10px; gap: 6px; }
   .topbar .logo { order: 0; font-size: 0; gap: 0; }
-  .topbar .tabs { order: 1; margin-left: auto; }
-  .topbar #btn-search { order: 2; font-size: 17px; line-height: 1; }
-  .topbar #btn-new { order: 3; }
-  .topbar .menu-wrap { order: 4; }
-  .topbar #search { display: none; order: 5; flex: 1 1 100%; max-width: none; }
+  .topbar #btn-view { order: 1; font-size: 16px; line-height: 1; }
+  .topbar .tabs { display: none; }
+  .topbar #btn-search { order: 2; margin-left: auto; font-size: 17px; line-height: 1; }
+  .topbar .menu-wrap { order: 3; }
+  .topbar #search { display: none; order: 4; flex: 1 1 100%; max-width: none; }
   .topbar.search-open #search { display: block; }
   .kind-filter { display: none; }
   .table-controls .sort-wrap { display: none; }
@@ -512,10 +527,9 @@ textarea { resize: vertical; min-height: 90px; }
   .page-title { font-size: 20px; margin-top: 6px; }
   .table-controls { flex-wrap: wrap; gap: 8px 14px; }
 
-  /* Drop Description and money columns; the drawer still edits both. */
+  /* Column defaults on phones (no Description/money until chosen in the
+     menu's column picker) are applied by JS, not fixed here. */
   .ntable { min-width: 0; }
-  .ntable th:nth-child(6), .ntable td:nth-child(6),
-  .ntable th:nth-child(7), .ntable td:nth-child(7) { display: none; }
   .ntable th, .ntable td { padding: 7px 6px; }
   .td-name { min-width: 120px; }
   .pill { max-width: 110px; font-size: 12px; }

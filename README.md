@@ -13,7 +13,9 @@ Node.js + SQLite. No build step, no framework, two runtime dependencies. Runs on
 
 ## Highlights
 
-- **Notion-style table** — colored type/status pills with popup pickers, done & money-issue checkboxes, inline description editing, and a type-a-name "+ New" row
+- **Notion-style table** — colored type/status pills with popup pickers, done & money-issue checkboxes, and inline description editing
+- **Minimal chrome** — no buttons to create things: type a name into the table's "+ New" row, or double-click / double-tap any empty space
+- **Choose your columns** — menu → *Table columns…* toggles Type / Done / Status / Description / Money per device (phones start narrow)
 - **Kanban board** with drag-and-drop between statuses
 - **Manual ordering** — drag rows to arrange the table; finished projects collapse into a *Past* section behind a one-line toggle
 - **Free-form types** (e.g. *yearly goals*, *For house*) with filter chips, plus statuses, priorities, tags, notes, and a money-issue flag
@@ -23,7 +25,7 @@ Node.js + SQLite. No build step, no framework, two runtime dependencies. Runs on
 - **Obsidian vault mirror** — every project becomes a Markdown note with queryable frontmatter, plus an index note
 - **Notion sync** — manual one-way push of all projects into a Notion database
 - **Import/export** — Notion-style CSV import, full JSON export/restore, scriptable SQLite backups
-- **Mobile-friendly** — compact top bar, full-screen editor, touch-sized controls
+- **Mobile-friendly** — one-row top bar (view-toggle icon, collapsible search, everything else in the menu), full-screen editor, touch-sized controls
 - **RTL-friendly** (Hebrew titles and notes render correctly)
 
 ## Quick start (Docker / Portainer)

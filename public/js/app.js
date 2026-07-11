@@ -343,6 +343,36 @@ const SORT_OPTIONS = {
   name: { label: 'Name', cmp: (a, b) => a.title.localeCompare(b.title) },
 };
 
+// ---------- table columns (view-only preference, per device) ----------
+
+// Key order matches the physical column order (after the drag handle + Name).
+const TABLE_COLUMNS = {
+  type: 'Type',
+  done: 'Done',
+  status: 'Status',
+  desc: 'Description',
+  money: '💸 Money',
+};
+
+const colPrefs = (() => {
+  // Small screens start without the wide columns; the drawer still has both.
+  const small = matchMedia('(max-width: 640px)').matches;
+  const defaults = { type: true, done: true, status: true, desc: !small, money: !small };
+  try {
+    const saved = JSON.parse(localStorage.getItem('milestone-columns') || '{}');
+    for (const k of Object.keys(defaults)) if (typeof saved[k] === 'boolean') defaults[k] = saved[k];
+  } catch { /* keep defaults */ }
+  return defaults;
+})();
+
+function saveColPrefs() {
+  localStorage.setItem('milestone-columns', JSON.stringify(colPrefs));
+}
+
+function applyColPrefs(table) {
+  for (const k of Object.keys(TABLE_COLUMNS)) table.classList.toggle(`hide-${k}`, !colPrefs[k]);
+}
+
 const sortPrefs = (() => {
   try {
     const saved = JSON.parse(localStorage.getItem('milestone-sort') || '{}');
@@ -435,6 +465,7 @@ function renderTable() {
 
   const scroll = el('div', 'table-scroll');
   const table = el('table', 'ntable');
+  applyColPrefs(table);
 
   const thead = document.createElement('thead');
   const hr = document.createElement('tr');
@@ -453,7 +484,7 @@ function renderTable() {
   newCell.colSpan = 7;
   const newInput = document.createElement('input');
   newInput.id = 'new-row-input';
-  newInput.placeholder = '＋ New project — type a name and press Enter';
+  newInput.placeholder = '＋ New project';
   newInput.dir = 'auto';
   newInput.maxLength = 300;
   newInput.addEventListener('keydown', async (e) => {
@@ -688,6 +719,10 @@ function renderCard(p) {
 function render() {
   closePopup();
   renderCategoryChips();
+  // Mobile view-toggle icon shows the view a tap switches TO.
+  const toBoard = state.view === 'table';
+  $('#btn-view').textContent = toBoard ? '▦' : '▤';
+  $('#btn-view').setAttribute('aria-label', toBoard ? 'Switch to board view' : 'Switch to table view');
   $('#table').classList.toggle('hidden', state.view !== 'table');
   $('#board').classList.toggle('hidden', state.view !== 'board');
   if (state.view === 'table') renderTable(); else renderBoard();
@@ -888,7 +923,37 @@ $('#search').addEventListener('input', (e) => {
   render();
 });
 
-$('#btn-new').addEventListener('click', () => openDrawer(0));
+// Mobile: the Table/Board slider collapses into one toggle icon by the logo.
+$('#btn-view').addEventListener('click', () => {
+  state.view = state.view === 'table' ? 'board' : 'table';
+  document.querySelectorAll('#view-tabs .tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.view === state.view);
+  });
+  render();
+});
+
+// Ultra-minimal chrome: there is no "+ New" button. A new project starts
+// from the type-a-name table row, or by double-clicking (desktop) /
+// double-tapping (touch) empty space anywhere in the table or board area.
+function wantsNewProject(target) {
+  if ($('#view-app').classList.contains('hidden')) return false;
+  if (!$('#drawer').classList.contains('hidden')) return false;
+  if (target.closest('.topbar, .drawer, .modal, .popmenu, .menu, .backdrop, .gate, .toasts')) return false;
+  return !target.closest('button, input, textarea, select, a, label, .td-name, .card, .pill, .task');
+}
+let lastTapAt = 0;
+document.addEventListener('dblclick', (e) => {
+  if (wantsNewProject(e.target)) openDrawer(0);
+});
+document.addEventListener('touchend', (e) => {
+  if (!wantsNewProject(e.target)) return;
+  const now = Date.now();
+  if (now - lastTapAt < 350) {
+    e.preventDefault(); // swallow the double-tap zoom / synthetic click
+    openDrawer(0);
+  }
+  lastTapAt = now;
+});
 $('#d-close').addEventListener('click', closeDrawer);
 $('#drawer-backdrop').addEventListener('click', closeDrawer);
 $('#d-save').addEventListener('click', saveDrawer);
@@ -945,6 +1010,34 @@ $('#menu-filter').addEventListener('click', () => {
       onPick: pick(c),
     })),
   ]);
+});
+
+// Column chooser: a popup of checkboxes. render() closes any open popup,
+// so after each toggle the picker is rebuilt in place to stay open while
+// several columns are flipped in one visit.
+function openColumnsPopup() {
+  const node = el('div', '');
+  for (const [key, label] of Object.entries(TABLE_COLUMNS)) {
+    const line = el('label', 'pm-check');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = colPrefs[key];
+    box.addEventListener('change', () => {
+      colPrefs[key] = box.checked;
+      saveColPrefs();
+      render();
+      openColumnsPopup();
+    });
+    line.append(box, el('span', '', label));
+    node.append(line);
+  }
+  openPopup($('#btn-menu'), node);
+}
+
+$('#menu-columns').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('#menu').classList.add('hidden');
+  openColumnsPopup();
 });
 
 $('#menu-sort').addEventListener('click', () => {
