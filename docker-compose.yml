@@ -6,7 +6,9 @@ services:
     container_name: milestone
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      # Host port : container port. If 3000 is taken on the host, set
+      # MILESTONE_PORT (e.g. 3210) — the container side always stays 3000.
+      - "${MILESTONE_PORT:-3000}:3000"
     environment:
       # Sets the login password on FIRST boot only (min 10 chars) — never
       # overwrites an existing one. In Portainer, define it as a stack
