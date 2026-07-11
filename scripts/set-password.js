@@ -1,10 +1,12 @@
 // Sets (or resets) the single-user password and logs out all sessions.
 // Interactive:      npm run set-password
 // Non-interactive:  MILESTONE_PASSWORD='...' npm run set-password
+// With --if-unset, exits without touching an already-set password (used by
+// the Docker entrypoint so restarts never reset it or revoke sessions).
 
 import readline from 'node:readline';
 import { openDb } from '../server/db.js';
-import { setPassword, destroyAllSessions } from '../server/auth.js';
+import { setPassword, destroyAllSessions, getPasswordHash } from '../server/auth.js';
 
 const MIN_LENGTH = 10;
 
@@ -25,6 +27,16 @@ function promptHidden(question) {
 }
 
 async function main() {
+  if (process.argv.includes('--if-unset')) {
+    const db = openDb();
+    const alreadySet = Boolean(getPasswordHash(db));
+    db.close();
+    if (alreadySet) {
+      console.log('Password already set — leaving it unchanged.');
+      return;
+    }
+  }
+
   let password = process.env.MILESTONE_PASSWORD;
   if (!password) {
     if (!process.stdin.isTTY) {

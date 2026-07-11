@@ -1,0 +1,25 @@
+# Works as a Portainer stack (Stacks -> Add stack -> Repository) or with
+# plain `docker compose up -d`. The database lives in the named volume.
+services:
+  milestone:
+    build: .
+    container_name: milestone
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Sets the login password on FIRST boot only (min 10 chars) — never
+      # overwrites an existing one. In Portainer, define it as a stack
+      # environment variable instead of hardcoding it here.
+      - MILESTONE_PASSWORD=${MILESTONE_PASSWORD:?set MILESTONE_PASSWORD (min 10 chars)}
+      # "false" allows login over plain http (e.g. http://server-ip:3000).
+      # Set to "true" once the container sits behind an HTTPS reverse proxy.
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      # Optional Notion sync — uncomment to enable the Sync-to-Notion button.
+      #- NOTION_TOKEN=
+      #- NOTION_PARENT_PAGE_ID=
+    volumes:
+      - milestone-data:/data
+
+volumes:
+  milestone-data:

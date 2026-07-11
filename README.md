@@ -62,6 +62,18 @@ npm run set-password     # choose a password (min 10 chars)
 npm run dev              # http://localhost:3000 (cookies non-Secure for plain http)
 ```
 
+## Deploy with Docker / Portainer
+
+The repo ships a `Dockerfile` and `docker-compose.yml`, so it deploys straight from git as a Portainer stack:
+
+1. In Portainer: **Stacks → Add stack → Repository**, paste the repo URL (compose path: `docker-compose.yml`).
+2. Add a stack environment variable `MILESTONE_PASSWORD` (min 10 chars). It sets the login password on the **first** boot only — restarts and redeploys never reset it or log out sessions. To change it later: `docker exec -it milestone npm run set-password`.
+3. Deploy. The app is on port 3000; the SQLite database lives in the `milestone-data` named volume.
+
+Or without Portainer: `MILESTONE_PASSWORD='...' docker compose up -d --build`.
+
+By default the stack sets `COOKIE_SECURE=false` so you can log in over plain http (e.g. `http://server-ip:3000`). Once you put an HTTPS reverse proxy in front (Caddy/nginx/Traefik/NPM — see `deploy/`), set `COOKIE_SECURE=true` and stop publishing the port beyond the proxy. Backups: `docker exec milestone npm run backup` writes snapshots into the data volume; the JSON export in the app menu works too. The optional Obsidian mirror needs the vault folder bind-mounted into the container with `VAULT_DIR` pointing at it; the Notion sync just needs the `NOTION_*` variables.
+
 ## Deploy on Ubuntu (22.04/24.04)
 
 ### 1. Install Node.js 22 LTS
