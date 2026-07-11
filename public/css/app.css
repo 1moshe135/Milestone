@@ -248,6 +248,11 @@ textarea { resize: vertical; min-height: 90px; }
 .ntable.hide-status th:nth-child(5), .ntable.hide-status td:nth-child(5),
 .ntable.hide-desc   th:nth-child(6), .ntable.hide-desc   td:nth-child(6),
 .ntable.hide-money  th:nth-child(7), .ntable.hide-money  td:nth-child(7) { display: none; }
+
+/* Compact pills: type/status shrink to their colored dot (menu toggle). */
+.ntable.pills-compact .pill { padding: 6px; gap: 0; }
+.ntable.pills-compact .pill .dot { width: 11px; height: 11px; }
+.ntable.pills-compact .pill span:last-child { display: none; }
 .ntable th {
   text-align: left; font-size: 12px; font-weight: 600;
   color: var(--text-faint); padding: 6px 10px;
@@ -405,6 +410,7 @@ textarea { resize: vertical; min-height: 90px; }
 }
 .popmenu .pm-check:hover { background: var(--bg-hover); }
 .popmenu .pm-check input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+.popmenu .pm-sep { border-top: 1px solid var(--border); margin: 5px 4px; }
 .popmenu button.swatch { background: var(--tagc); padding: 0; width: 22px; height: 22px; }
 
 /* ---------- drawer ---------- */

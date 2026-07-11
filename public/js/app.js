@@ -356,8 +356,9 @@ const TABLE_COLUMNS = {
 
 const colPrefs = (() => {
   // Small screens start without the wide columns; the drawer still has both.
+  // `compact` strips pill text (colored dots only) to save width.
   const small = matchMedia('(max-width: 640px)').matches;
-  const defaults = { type: true, done: true, status: true, desc: !small, money: !small };
+  const defaults = { type: true, done: true, status: true, desc: !small, money: !small, compact: false };
   try {
     const saved = JSON.parse(localStorage.getItem('milestone-columns') || '{}');
     for (const k of Object.keys(defaults)) if (typeof saved[k] === 'boolean') defaults[k] = saved[k];
@@ -371,6 +372,7 @@ function saveColPrefs() {
 
 function applyColPrefs(table) {
   for (const k of Object.keys(TABLE_COLUMNS)) table.classList.toggle(`hide-${k}`, !colPrefs[k]);
+  table.classList.toggle('pills-compact', colPrefs.compact);
 }
 
 const sortPrefs = (() => {
@@ -1047,6 +1049,22 @@ function openColumnsPopup() {
     line.append(box, el('span', '', label));
     node.append(line);
   }
+
+  // Space saver, mostly for phones: pills lose their text, dots stay.
+  node.append(el('div', 'pm-sep'));
+  const compactLine = el('label', 'pm-check');
+  const compactBox = document.createElement('input');
+  compactBox.type = 'checkbox';
+  compactBox.checked = colPrefs.compact;
+  compactBox.addEventListener('change', () => {
+    colPrefs.compact = compactBox.checked;
+    saveColPrefs();
+    render();
+    openColumnsPopup();
+  });
+  compactLine.append(compactBox, el('span', '', 'Compact pills (dots only)'));
+  node.append(compactLine);
+
   openPopup($('#btn-menu'), node);
 }
 
