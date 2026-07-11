@@ -352,13 +352,20 @@ const TABLE_COLUMNS = {
   status: 'Status',
   desc: 'Description',
   money: '💸 Money',
+  created: 'Created',
+  updated: 'Modified',
 };
 
 const colPrefs = (() => {
   // Small screens start without the wide columns; the drawer still has both.
   // `compact` strips pill text (colored dots only) to save width.
   const small = matchMedia('(max-width: 640px)').matches;
-  const defaults = { type: true, done: true, status: true, desc: !small, money: !small, compact: false };
+  // The timestamp columns stay hidden until asked for (they mostly feed
+  // future graphs); the data is always present on every project row.
+  const defaults = {
+    type: true, done: true, status: true, desc: !small, money: !small,
+    created: false, updated: false, compact: false,
+  };
   try {
     const saved = JSON.parse(localStorage.getItem('milestone-columns') || '{}');
     for (const k of Object.keys(defaults)) if (typeof saved[k] === 'boolean') defaults[k] = saved[k];
@@ -471,7 +478,7 @@ function renderTable() {
 
   const thead = document.createElement('thead');
   const hr = document.createElement('tr');
-  for (const h of ['', 'Name', 'Type', 'Done', 'Status', 'Description', '💸 problem?']) {
+  for (const h of ['', 'Name', 'Type', 'Done', 'Status', 'Description', '💸 problem?', 'Created', 'Modified']) {
     hr.append(el('th', '', h));
   }
   thead.append(hr);
@@ -483,7 +490,7 @@ function renderTable() {
   // "+ New" row: type a name, press Enter.
   const newRow = el('tr', 'new-row');
   const newCell = document.createElement('td');
-  newCell.colSpan = 7;
+  newCell.colSpan = 9;
   const newInput = document.createElement('input');
   newInput.id = 'new-row-input';
   newInput.placeholder = '＋ New project';
@@ -509,7 +516,7 @@ function renderTable() {
   if (past.length) {
     const toggleRow = el('tr', 'past-toggle');
     const td = document.createElement('td');
-    td.colSpan = 7;
+    td.colSpan = 9;
     const btn = el('button', '', `${state.showPast ? '▾' : '▸'} past · ${past.length}`);
     btn.type = 'button';
     btn.addEventListener('click', () => { state.showPast = !state.showPast; render(); });
@@ -637,6 +644,12 @@ function renderTableRow(p, pastRow) {
   });
   money.append(moneyCb);
   tr.append(money);
+
+  for (const ts of [p.created_at, p.updated_at]) {
+    const cell = el('td', 'td-date', new Date(ts).toLocaleDateString());
+    cell.title = new Date(ts).toLocaleString();
+    tr.append(cell);
+  }
 
   return tr;
 }

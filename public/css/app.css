@@ -247,7 +247,11 @@ textarea { resize: vertical; min-height: 90px; }
 .ntable.hide-done   th:nth-child(4), .ntable.hide-done   td:nth-child(4),
 .ntable.hide-status th:nth-child(5), .ntable.hide-status td:nth-child(5),
 .ntable.hide-desc   th:nth-child(6), .ntable.hide-desc   td:nth-child(6),
-.ntable.hide-money  th:nth-child(7), .ntable.hide-money  td:nth-child(7) { display: none; }
+.ntable.hide-money  th:nth-child(7), .ntable.hide-money  td:nth-child(7),
+.ntable.hide-created th:nth-child(8), .ntable.hide-created td:nth-child(8),
+.ntable.hide-updated th:nth-child(9), .ntable.hide-updated td:nth-child(9) { display: none; }
+
+.td-date { color: var(--text-faint); font-size: 12px; white-space: nowrap; }
 
 /* Compact pills: type/status shrink to their colored dot (menu toggle). */
 .ntable.pills-compact .pill { padding: 6px; gap: 0; }
