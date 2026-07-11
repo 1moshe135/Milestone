@@ -461,3 +461,70 @@ textarea { resize: vertical; min-height: 90px; }
   box-shadow: var(--shadow); font-size: 14px;
 }
 .toast-error { border-color: var(--danger); color: var(--danger); }
+
+/* ---------- touch devices ---------- */
+
+@media (hover: none) {
+  /* Affordances that desktop reveals on hover must always be visible. */
+  .row-handle { opacity: 1; }
+  .task-del { visibility: visible; }
+
+  /* Comfortable tap targets. */
+  .btn, .topbar .btn { padding: 8px 14px; }
+  .tab { padding: 6px 14px; }
+  .chip { padding: 4px 12px; }
+  .menu-item { padding: 12px; }
+  .popmenu button { padding: 10px; }
+}
+
+@media (pointer: coarse) {
+  /* iOS Safari zooms the page when a focused input's font is under 16px. */
+  input, select, textarea { font-size: 16px; }
+  .topbar #search, .td-desc input { font-size: 16px; }
+}
+
+/* Mobile-only controls (search toggle, menu sort/filter items). */
+@media (min-width: 641px) {
+  .mobile-only { display: none !important; }
+}
+.menu-sep { border-top: 1px solid var(--border); margin: 5px 0; }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 640px) {
+  /* One-row topbar: logo mark · tabs · search icon · +New · menu.
+     The search input expands into its own row via the ⌕ toggle; the type
+     filter and sorting move into the ⋯ menu. */
+  .topbar { row-gap: 8px; padding: 8px 10px; gap: 6px; }
+  .topbar .logo { order: 0; font-size: 0; gap: 0; }
+  .topbar .tabs { order: 1; margin-left: auto; }
+  .topbar #btn-search { order: 2; font-size: 17px; line-height: 1; }
+  .topbar #btn-new { order: 3; }
+  .topbar .menu-wrap { order: 4; }
+  .topbar #search { display: none; order: 5; flex: 1 1 100%; max-width: none; }
+  .topbar.search-open #search { display: block; }
+  .kind-filter { display: none; }
+  .table-controls .sort-wrap { display: none; }
+
+  .gate { min-height: 100dvh; }
+
+  .table-wrap { padding: 12px 12px 60px; }
+  .page-title { font-size: 20px; margin-top: 6px; }
+  .table-controls { flex-wrap: wrap; gap: 8px 14px; }
+
+  /* Drop Description and money columns; the drawer still edits both. */
+  .ntable { min-width: 0; }
+  .ntable th:nth-child(6), .ntable td:nth-child(6),
+  .ntable th:nth-child(7), .ntable td:nth-child(7) { display: none; }
+  .ntable th, .ntable td { padding: 7px 6px; }
+  .td-name { min-width: 120px; }
+  .pill { max-width: 110px; font-size: 12px; }
+
+  .board { padding: 12px; }
+
+  /* Editor drawer becomes a full-screen sheet; field pairs stack. */
+  .drawer { width: 100vw; }
+  .field-row { flex-direction: column; }
+  .field-check .check-line { padding: 2px 0; }
+}
+

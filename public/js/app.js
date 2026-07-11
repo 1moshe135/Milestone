@@ -501,6 +501,9 @@ function renderTableRow(p, pastRow) {
   if (canDrag) {
     handle.title = 'Drag to reorder';
     handle.addEventListener('mousedown', () => { tr.draggable = true; });
+    // Touch: iOS/Android synthesize mouse events too late for drag to start,
+    // so arm the row on touchstart (long-press then begins the native drag).
+    handle.addEventListener('touchstart', () => { tr.draggable = true; }, { passive: true });
     tr.addEventListener('dragstart', (e) => {
       dragRowId = p.id;
       tr.classList.add('dragging');
@@ -915,9 +918,55 @@ $('#d-task-form').addEventListener('submit', async (e) => {
   } catch (err) { toast(err.message, true); }
 });
 
+// Mobile: search collapses to an icon that expands its own topbar row.
+$('#btn-search').addEventListener('click', () => {
+  const bar = document.querySelector('.topbar');
+  bar.classList.toggle('search-open');
+  if (bar.classList.contains('search-open')) $('#search').focus();
+});
+
+// Mobile: sort and type filter live in the menu (the chip row and the
+// table's sort buttons are hidden on small screens).
+function refreshMobileMenuItems() {
+  $('#menu-filter').textContent = `Type: ${state.category || 'All'}`;
+  $('#menu-sort').textContent = `Sort: ${SORT_OPTIONS[sortPrefs.by].label}`;
+  const then = $('#menu-sort-then');
+  then.textContent = `Then: ${SORT_OPTIONS[sortPrefs.then].label}`;
+  then.classList.toggle('hidden', sortPrefs.by === 'manual');
+}
+
+$('#menu-filter').addEventListener('click', () => {
+  $('#menu').classList.add('hidden');
+  const pick = (c) => () => { state.category = c; render(); };
+  popup($('#btn-menu'), [
+    { label: `${state.category === '' ? '✓ ' : '   '}All`, onPick: pick('') },
+    ...categoryNames().map((c) => ({
+      label: `${state.category === c ? '✓ ' : '   '}${c}`,
+      onPick: pick(c),
+    })),
+  ]);
+});
+
+$('#menu-sort').addEventListener('click', () => {
+  $('#menu').classList.add('hidden');
+  popup($('#btn-menu'), Object.entries(SORT_OPTIONS).map(([k, o]) => ({
+    label: `${k === sortPrefs.by ? '✓ ' : '   '}${o.label}`,
+    onPick: () => { sortPrefs.by = k; saveSortPrefs(); render(); },
+  })));
+});
+
+$('#menu-sort-then').addEventListener('click', () => {
+  $('#menu').classList.add('hidden');
+  popup($('#btn-menu'), Object.entries(SORT_OPTIONS).map(([k, o]) => ({
+    label: `${k === sortPrefs.then ? '✓ ' : '   '}${o.label}`,
+    onPick: () => { sortPrefs.then = k; saveSortPrefs(); render(); },
+  })));
+});
+
 // menu
 $('#btn-menu').addEventListener('click', (e) => {
   e.stopPropagation();
+  refreshMobileMenuItems();
   $('#menu').classList.toggle('hidden');
 });
 document.addEventListener('click', (e) => {
