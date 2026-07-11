@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Milestone</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%233bc07f'/%3E%3Cellipse cx='44' cy='79' rx='27' ry='8' fill='%2305170e' opacity='.5'/%3E%3Cpath d='M31 82V18' stroke='%2305170e' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M31 20 71 31 31 43Z' fill='%2305170e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+  <!-- Login -->
+  <section id="view-login" class="gate hidden">
+    <form id="login-form" class="gate-card">
+      <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="10.5" cy="19" rx="6.5" ry="1.9" fill="currentColor" opacity=".5"/><path d="M7.5 19.5V4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 4.6 16.8 7.3 7.5 10Z" fill="currentColor"/></svg></span> Milestone</div>
+      <p class="gate-sub">Your projects, plans &amp; research.</p>
+      <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+      <p id="login-error" class="gate-error hidden"></p>
+    </form>
+  </section>
+
+  <!-- First-run: password not configured -->
+  <section id="view-setup" class="gate hidden">
+    <div class="gate-card">
+      <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="10.5" cy="19" rx="6.5" ry="1.9" fill="currentColor" opacity=".5"/><path d="M7.5 19.5V4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 4.6 16.8 7.3 7.5 10Z" fill="currentColor"/></svg></span> Milestone</div>
+      <p class="gate-sub">Almost there — no password is configured yet.</p>
+      <p class="gate-note">On the server, run:</p>
+      <pre class="gate-code">npm run set-password</pre>
+      <p class="gate-note">then refresh this page.</p>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <div id="view-app" class="hidden">
+    <header class="topbar">
+      <div class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><ellipse cx="10.5" cy="19" rx="6.5" ry="1.9" fill="currentColor" opacity=".5"/><path d="M7.5 19.5V4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 4.6 16.8 7.3 7.5 10Z" fill="currentColor"/></svg></span> Milestone</div>
+
+      <nav class="tabs" id="view-tabs">
+        <button class="tab active" data-view="table">Table</button>
+        <button class="tab" data-view="board">Board</button>
+      </nav>
+
+      <input id="search" type="search" placeholder="Search…" autocomplete="off" dir="auto">
+
+      <div class="kind-filter" id="category-filter"></div>
+
+      <button id="btn-new" class="btn btn-primary">+ New</button>
+
+      <div class="menu-wrap">
+        <button id="btn-menu" class="btn btn-ghost" aria-label="Menu">⋯</button>
+        <div id="menu" class="menu hidden">
+          <button id="menu-tags" class="menu-item">Manage labels</button>
+          <button id="menu-import" class="menu-item">Import CSV / JSON</button>
+          <button id="menu-notion" class="menu-item hidden">Sync to Notion</button>
+          <button id="menu-export" class="menu-item">Export JSON</button>
+          <button id="menu-password" class="menu-item">Change password</button>
+          <button id="menu-logout" class="menu-item menu-danger">Log out</button>
+        </div>
+        <input id="import-file" type="file" accept=".csv,.json,text/csv,application/json" class="hidden">
+      </div>
+    </header>
+
+    <main id="table" class="table-wrap"></main>
+    <main id="board" class="board hidden"></main>
+  </div>
+
+  <!-- Project editor drawer -->
+  <div id="drawer-backdrop" class="backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden" aria-label="Project editor">
+    <div class="drawer-head">
+      <input id="d-title" class="d-title" placeholder="Project title" maxlength="300" dir="auto">
+      <button id="d-close" class="btn btn-ghost" aria-label="Close">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="field-row">
+        <label class="field">
+          <span>Type</span>
+          <input id="d-category" list="category-options" placeholder="yearly goals…" maxlength="60" autocomplete="off">
+          <datalist id="category-options"></datalist>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="d-status">
+            <option value="idea">Idea</option>
+            <option value="planned">Planned</option>
+            <option value="in_progress">In progress</option>
+            <option value="on_hold">On hold</option>
+            <option value="done">Done</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Priority</span>
+          <select id="d-priority">
+            <option value="0">Low</option>
+            <option value="1">Normal</option>
+            <option value="2">High</option>
+            <option value="3">Urgent</option>
+          </select>
+        </label>
+        <label class="field field-check">
+          <span>Money issue?</span>
+          <label class="check-line"><input id="d-money" type="checkbox"> <span>💸 Costs money</span></label>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Tags</span>
+        <div id="d-tags-box" class="tags-box"></div>
+      </div>
+
+      <label class="field">
+        <span>Notes</span>
+        <textarea id="d-notes" rows="6" placeholder="Links, thoughts, findings…" dir="auto"></textarea>
+      </label>
+
+      <div class="field" id="d-tasks-wrap">
+        <span class="field-label">Checklist</span>
+        <ul id="d-tasks" class="task-list"></ul>
+        <form id="d-task-form" class="task-add">
+          <input id="d-task-input" placeholder="Add a step…" maxlength="300" autocomplete="off" dir="auto">
+          <button type="submit" class="btn btn-ghost">Add</button>
+        </form>
+      </div>
+
+      <p id="d-meta" class="d-meta"></p>
+    </div>
+
+    <div class="drawer-foot">
+      <button id="d-delete" class="btn btn-danger hidden">Delete</button>
+      <span class="spacer"></span>
+      <button id="d-save" class="btn btn-primary">Save</button>
+    </div>
+  </aside>
+
+  <!-- Change password dialog -->
+  <div id="pw-backdrop" class="backdrop hidden"></div>
+  <div id="pw-modal" class="modal hidden" role="dialog" aria-label="Change password">
+    <h2>Change password</h2>
+    <form id="pw-form">
+      <label class="field"><span>Current password</span>
+        <input id="pw-current" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="field"><span>New password <small>(min 10 chars)</small></span>
+        <input id="pw-next" type="password" autocomplete="new-password" minlength="10" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="pw-cancel" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Change</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tag manager -->
+  <div id="tags-backdrop" class="backdrop hidden"></div>
+  <div id="tags-modal" class="modal modal-wide hidden" role="dialog" aria-label="Manage labels">
+    <h2>Manage labels</h2>
+    <nav class="tabs modal-tabs" id="manager-tabs">
+      <button type="button" class="tab active" data-mtab="tags">Tags</button>
+      <button type="button" class="tab" data-mtab="types">Types</button>
+      <button type="button" class="tab" data-mtab="statuses">Statuses</button>
+    </nav>
+    <form id="tag-create" class="tag-create">
+      <input id="tag-new-name" placeholder="New tag name…" maxlength="40" autocomplete="off" dir="auto">
+      <button type="button" id="tag-new-color" class="swatch tagc-gray" aria-label="Pick color"></button>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+    <div id="tag-list" class="tag-mgr-list"></div>
+    <div class="modal-actions">
+      <button type="button" id="tags-close" class="btn btn-ghost">Close</button>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

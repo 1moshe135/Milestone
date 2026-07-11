@@ -1,0 +1,23 @@
+# Caddy reverse proxy with automatic HTTPS (Let's Encrypt).
+# Replace milestone.example.com with your domain (DNS A/AAAA record must point
+# at the server). Install: sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#                          sudo systemctl reload caddy
+
+milestone.example.com {
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Optional extra gate: uncomment to also require HTTP basic auth in front
+	# of the app's own login (generate hash with: caddy hash-password).
+	# basic_auth {
+	# 	yourname <bcrypt-hash>
+	# }
+
+	log {
+		output file /var/log/caddy/milestone-access.log
+	}
+}

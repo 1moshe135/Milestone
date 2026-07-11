@@ -1,0 +1,20 @@
+{
+  "name": "milestone",
+  "version": "1.0.0",
+  "description": "Self-hosted personal project management: things to build, do, and research.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "COOKIE_SECURE=false VAULT_DIR=\"$HOME/Documents/Obsidian Vault/Milestone\" node --watch server/index.js",
+    "set-password": "node scripts/set-password.js",
+    "backup": "node scripts/backup.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "express": "^5.1.0"
+  }
+}

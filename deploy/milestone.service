@@ -1,0 +1,57 @@
+# Hardened systemd unit for Milestone.
+# Install: sudo cp deploy/milestone.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now milestone
+
+[Unit]
+Description=Milestone — personal project management
+After=network.target
+
+[Service]
+Type=simple
+User=milestone
+Group=milestone
+WorkingDirectory=/opt/milestone
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=3
+
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=DATA_DIR=/opt/milestone/data
+# Optional Obsidian mirror: point at a folder inside a vault synced to this
+# server (e.g. via Syncthing) and add it to ReadWritePaths below.
+#Environment=VAULT_DIR=/srv/obsidian-vault/Milestone
+# Optional Notion sync (manual button; needs outbound HTTPS to api.notion.com).
+#Environment=NOTION_TOKEN=ntn_xxx
+#Environment=NOTION_PARENT_PAGE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+# --- sandboxing ---
+NoNewPrivileges=true
+ProtectSystem=strict
+# Add the VAULT_DIR path here too if you enable the Obsidian mirror.
+ReadWritePaths=/opt/milestone/data
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
